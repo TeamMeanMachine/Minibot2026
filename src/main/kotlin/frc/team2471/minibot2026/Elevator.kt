@@ -17,7 +17,7 @@ object Elevator: SubsystemBase("Elevator") {
 
     var heightSetpoint = 0.0.inches
         set(value) {
-            field = value.coerceIn(0.0.inches, 30.0.inches)
+            field = value.coerceIn(0.0.inches, 25.0.inches)
             motor.setControl(MotionMagicVoltage(field.asInches))
         }
 
@@ -26,7 +26,8 @@ object Elevator: SubsystemBase("Elevator") {
             currentLimits(30.0, 40.0, 1.0)
             brakeMode()
 
-            sensorToMechanismRatio(1.0)
+            // TODO: Double check
+//            sensorToMechanismRatio(9.0 * 5.0 * 20.0/14.0 * 14.0 * 0.25)
 
             motionMagic(20.0, 10.0)
 
