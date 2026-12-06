@@ -20,6 +20,8 @@ object Intake: SubsystemBase("Intake") {
    @get:AutoLogOutput(key = "Intake/Current State")
    var currentState = State.OFF
 
+   val velocity get() = motor.velocity.value
+
    init {
       motor.applyConfiguration {
          currentLimits(7.0, 10.0, 1.0)
@@ -36,10 +38,13 @@ object Intake: SubsystemBase("Intake") {
             motor.setControl(NeutralOut())
          }
          State.INTAKING -> {
-            motor.setControl(DutyCycleOut(0.3))
+            motor.setControl(DutyCycleOut(0.4))
          }
          State.SPITTING -> {
-            motor.setControl(DutyCycleOut(-0.3))
+            motor.setControl(DutyCycleOut(-0.8))
+         }
+         State.HOLDING -> {
+            motor.setControl(DutyCycleOut(0.1))
          }
       }
    }
@@ -48,6 +53,7 @@ object Intake: SubsystemBase("Intake") {
    enum class State {
       OFF,
       INTAKING,
-      SPITTING
+      SPITTING,
+      HOLDING
    }
 }

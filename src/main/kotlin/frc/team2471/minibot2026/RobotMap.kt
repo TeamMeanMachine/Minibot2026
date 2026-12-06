@@ -16,10 +16,10 @@ object Falcons {
 }
 
 object Talons {
-    const val LEFT_DRIVE = -1
-    const val RIGHT_DRIVE = -1
-    const val INTAKE = -1
-    const val ELEVATOR = -1
+    const val LEFT_DRIVE = 35
+    const val RIGHT_DRIVE = 13
+    const val INTAKE = 10
+    const val ELEVATOR = 8
 }
 
 object CANCoders {

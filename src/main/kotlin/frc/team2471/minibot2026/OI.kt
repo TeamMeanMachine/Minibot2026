@@ -3,16 +3,22 @@ package frc.team2471.minibot2026
 import edu.wpi.first.math.filter.Debouncer
 import edu.wpi.first.math.geometry.Translation2d
 import edu.wpi.first.wpilibj.Alert
+import edu.wpi.first.wpilibj.GenericHID
 import edu.wpi.first.wpilibj2.command.SubsystemBase
 import org.team2471.frc.lib.control.LoopLogger
 import org.team2471.frc.lib.control.MeanCommandXboxController
 import org.team2471.frc.lib.control.commands.runCommand
 import org.team2471.frc.lib.control.commands.runOnceCommand
+import org.team2471.frc.lib.control.dPad
 import org.team2471.frc.lib.math.deadband
 import org.team2471.frc.lib.math.normalize
+import org.team2471.frc.lib.units.absoluteValue
+import org.team2471.frc.lib.units.asRotationsPerSecond
+import org.team2471.frc.lib.units.inches
+import org.team2471.frc.lib.units.rotationsPerSecond
 
 object OI: SubsystemBase("OI") {
-    val driverController = MeanCommandXboxController(0, false)
+    val driverController = MeanCommandXboxController(0)
     val operatorController = MeanCommandXboxController(1)
 
     val deadbandDriver = 0.08
@@ -82,6 +88,19 @@ object OI: SubsystemBase("OI") {
         driverController.leftBumper().whileTrue(intake())
         driverController.rightTrigger().whileTrue(score())
         driverController.a().onTrue(runOnceCommand { stow() })
+        driverController.x().onTrue(Elevator.zeroElevator())
+        driverController.rightBumper().onTrue(runOnceCommand { Elevator.aim() })
+
+        driverController.povUp().onTrue(runOnceCommand {
+            Elevator.scoringHeightOffset += Elevator.CONE_STACK_HEIGHT * 2.0
+            Elevator.aim()
+        })
+        driverController.povDown().onTrue(runOnceCommand {
+            Elevator.scoringHeightOffset -= Elevator.CONE_STACK_HEIGHT * 2.0
+            Elevator.aim()
+        })
+
+
     }
 
     override fun periodic()
@@ -89,6 +108,15 @@ object OI: SubsystemBase("OI") {
         LoopLogger.record("b4 OI piodc")
         driverNotConnectedAlert.set(driverDebouncer.calculate(driverController.isConnected))
         operatorNotConnectedAlert.set(operatorDebouncer.calculate(operatorController.isConnected))
+
+        driverController.setRumble(GenericHID.RumbleType.kRightRumble,
+            if (Intake.currentState == Intake.State.INTAKING && Intake.velocity > 1.0.rotationsPerSecond) {
+                0.02
+            } else {
+                0.0
+            }
+        )
+
         LoopLogger.record("OI piodc")
     }
 }

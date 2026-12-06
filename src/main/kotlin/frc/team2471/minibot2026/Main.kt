@@ -39,6 +39,8 @@ object Robot : LoggedRobot() {
     private var wasDisabled = true
     var beforeFirstEnable = true
         private set
+    var firstEnable = true
+        private set
 
     val commandScheduler = CommandScheduler.getInstance()
 
@@ -68,8 +70,9 @@ object Robot : LoggedRobot() {
     val drive = Drive
     val oi = OI
     val intake = Intake
+    val elevator = Elevator
 
-    var allSubsystems = arrayOf(drive, oi, intake)
+    var allSubsystems = arrayOf(drive, oi, intake, elevator)
 
     init {
         // Tells FRC we use Kotlin
@@ -80,7 +83,7 @@ object Robot : LoggedRobot() {
         // Set up data receivers & replay source
         when (robotMode) {
             RobotMode.REAL -> { // Running on a real robot, log to a USB stick ("/U/logs")
-                Logger.addDataReceiver(WPILOGWriter())
+//                Logger.addDataReceiver(WPILOGWriter())
                 Logger.addDataReceiver(NT4Publisher())
             }
             RobotMode.SIM -> {
@@ -145,9 +148,11 @@ object Robot : LoggedRobot() {
     fun enabledInit() {
 //        enabledTimer.restart()
         println("Enabled init $timeSinceEnabled")
+        if (firstEnable) {
+            CommandScheduler.getInstance().schedule(Elevator.zeroElevator())
+            firstEnable = false
+        }
 //        Drive.brakeMode()
-
-        Drive.updateFunMode()
     }
 
     /** This function is called once when the robot is disabled.  */

@@ -52,46 +52,9 @@ object Drive: SubsystemBase("Drive") {
         }
     }
 
-
-    fun updateFunMode() {
-        if (funMode) {
-            println("fun mode!")
-            leftMotor.modifyConfiguration {
-                this.CurrentLimits.apply {
-                    StatorCurrentLimitEnable = false
-                }
-                this.OpenLoopRamps.apply {
-                    DutyCycleOpenLoopRampPeriod = 0.0
-                }
-            }
-            rightMotor.modifyConfiguration {
-                this.CurrentLimits.apply {
-                    StatorCurrentLimitEnable = false
-                }
-                this.OpenLoopRamps.apply {
-                    DutyCycleOpenLoopRampPeriod = 0.0
-                }
-            }
-        } else {
-            println("normal mode")
-            leftMotor.modifyConfiguration {
-                statorCurrentLimit(STATOR_CURRENT_LIMIT)
-                this.OpenLoopRamps.apply {
-                    DutyCycleOpenLoopRampPeriod = 1.0
-                }
-            }
-            rightMotor.modifyConfiguration {
-                statorCurrentLimit(STATOR_CURRENT_LIMIT)
-                this.OpenLoopRamps.apply {
-                    DutyCycleOpenLoopRampPeriod = 1.0
-                }
-            }
-        }
-    }
-
     fun joystickDrive(turnOverride: Double? = null) {
-            val forwardStick = -OI.driverController.leftY.deadband(0.1) * if (funMode) 1.0 else 0.8
-            val steerStick = OI.driverController.rightX.deadband(0.1).pow(3)
+            val forwardStick = -OI.driverController.leftY.deadband(0.1) * 0.8
+            val steerStick = OI.driverController.rightX.deadband(0.1).pow(3) * 0.5
 
             val turn = turnOverride ?: if (abs(forwardStick) > 0.1) abs(forwardStick) * steerStick else steerStick
 
