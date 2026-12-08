@@ -17,20 +17,18 @@ import kotlin.math.pow
 object Drive: SubsystemBase("Drive") {
     val table = NetworkTableInstance.getDefault().getTable("Drive")
 
-    private val funModeEntry = table.getEntry("Do Fun Mode")
+    private val powerScaleEntry = table.getEntry("Drive power scale")
 
-//    val funMode get() = funModeEntry.getBoolean(false)
+    val powerScale get() = powerScaleEntry.getDouble(0.5)
 
     val leftMotor = TalonFX(Talons.LEFT_DRIVE)
     val rightMotor = TalonFX(Talons.RIGHT_DRIVE)
     const val STATOR_CURRENT_LIMIT = 20.0
 
-    const val POWER_SCALE = 0.5
-
     init {
-//        if (!funModeEntry.exists()) {
-//            funModeEntry.setBoolean(funMode)
-//        }
+        if (!powerScaleEntry.exists()) {
+            powerScaleEntry.setDouble(powerScale)
+        }
 
         leftMotor.applyConfiguration {
             currentLimits(30.0, 40.0, 1.0)
@@ -63,7 +61,7 @@ object Drive: SubsystemBase("Drive") {
             val leftPower = forwardStick + turn
             val rightPower = forwardStick - turn
 
-            leftMotor.setVoltage(leftPower * 12.0 * POWER_SCALE)
-            rightMotor.setVoltage(rightPower * 12.0 * POWER_SCALE)
+            leftMotor.setVoltage(leftPower * 12.0 * powerScale)
+            rightMotor.setVoltage(rightPower * 12.0 * powerScale)
     }
 }
