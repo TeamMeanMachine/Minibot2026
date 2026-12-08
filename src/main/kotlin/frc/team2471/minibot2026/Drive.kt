@@ -19,16 +19,18 @@ object Drive: SubsystemBase("Drive") {
 
     private val funModeEntry = table.getEntry("Do Fun Mode")
 
-    val funMode get() = funModeEntry.getBoolean(false)
+//    val funMode get() = funModeEntry.getBoolean(false)
 
     val leftMotor = TalonFX(Talons.LEFT_DRIVE)
     val rightMotor = TalonFX(Talons.RIGHT_DRIVE)
-    const val STATOR_CURRENT_LIMIT = 45.0
+    const val STATOR_CURRENT_LIMIT = 20.0
+
+    const val POWER_SCALE = 0.5
 
     init {
-        if (!funModeEntry.exists()) {
-            funModeEntry.setBoolean(funMode)
-        }
+//        if (!funModeEntry.exists()) {
+//            funModeEntry.setBoolean(funMode)
+//        }
 
         leftMotor.applyConfiguration {
             currentLimits(30.0, 40.0, 1.0)
@@ -53,15 +55,15 @@ object Drive: SubsystemBase("Drive") {
     }
 
     fun joystickDrive(turnOverride: Double? = null) {
-            val forwardStick = -OI.driverController.leftY.deadband(0.1) * 0.8
-            val steerStick = OI.driverController.rightX.deadband(0.1).pow(3) * 0.5
+            val forwardStick = -OI.driverController.leftY.deadband(0.1)
+            val steerStick = OI.driverController.rightX.deadband(0.1).pow(3) * 0.6
 
             val turn = turnOverride ?: if (abs(forwardStick) > 0.1) abs(forwardStick) * steerStick else steerStick
 
             val leftPower = forwardStick + turn
             val rightPower = forwardStick - turn
 
-            leftMotor.setVoltage(leftPower * 12.0)
-            rightMotor.setVoltage(rightPower * 12.0)
+            leftMotor.setVoltage(leftPower * 12.0 * POWER_SCALE)
+            rightMotor.setVoltage(rightPower * 12.0 * POWER_SCALE)
     }
 }
